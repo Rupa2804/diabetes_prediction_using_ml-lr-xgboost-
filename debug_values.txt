@@ -1,0 +1,20 @@
+cholchk:
+cholchk
+Within past year       6481
+Within past 2 years     972
+Within past 5 years     613
+5 or more years ago     334
+Name: count, dtype: int64
+
+income2:
+income2
+$75,000 or more      2339
+Less than $75,000    1338
+Less than $50,000    1076
+Less than $35,000     873
+Less than $25,000     805
+Less than $20,000     726
+Less than $15,000     642
+Less than $10,000     539
+Name: count, dtype: int64
+
