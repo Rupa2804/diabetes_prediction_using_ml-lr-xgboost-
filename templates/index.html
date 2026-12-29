@@ -1,29 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diabetes Predictor AI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-</head>
-<body>
-    <div class="container">
-        <nav>
-            <div class="logo">DiaPredict AI</div>
-            <div class="nav-links">
-                <a href="/">Home</a>
-                <a href="/predict_page">Predict</a>
-            </div>
-        </nav>
-
-        <section class="hero">
-            <h1>Early & Precise <br><span class="gradient-text">Diabetes Prediction</span></h1>
-            <p class="subtitle">
-                Leveraging advanced Machine Learning (XGBoost & Logistic Regression) and Big Data Analysis on the BRFSS dataset to provide accurate health insights.
-            </p>
-            <a href="/predict_page" class="cta-button">Start Assessment</a>
-        </section>
+{% extends "base.html" %}
+{% from "_report.html" import reading, factors, percent %}
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <h1>Estimate your chance of having diabetes before a blood test</h1>
+        <p>Answer 24 questions about your health and habits. You get a percentage, how it compares with the cut-off, and the answers that moved it most.</p>
+        <a href="/predict_page" class="button">Start assessment</a>
     </div>
-</body>
-</html>
+    <div class="sheet hero-sheet">
+        <p class="sheet-title">Example result <span>Woman, 54</span></p>
+        {{ reading(example) }}
+        {{ factors("Raised the estimate", example.raising[:3]) }}
+        {{ factors("Lowered the estimate", example.lowering[:2]) }}
+    </div>
+</section>
+<section class="facts" aria-label="About the model">
+    <div>
+        <h2>Data</h2>
+        <p>US adults who answered the CDC's 2013 BRFSS health survey</p>
+    </div>
+    <div>
+        <h2>Model</h2>
+        <p>XGBoost combined with Logistic Regression</p>
+    </div>
+    <div>
+        <h2>Tested on {{ '{:,}'.format(metrics.test_rows) }} other people</h2>
+        <p>Catches {{ percent(metrics.recall) }} of cases, and {{ percent(metrics.precision) }} of the people it flags have the condition</p>
+    </div>
+</section>
+{% endblock %}

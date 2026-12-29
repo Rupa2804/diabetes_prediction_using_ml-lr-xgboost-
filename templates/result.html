@@ -1,54 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Result - Diabetes Predictor AI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-</head>
-
-<body class="{% if result.prediction == 2 %}bg-red{% elif result.prediction == 1 %}bg-yellow{% else %}bg-green{% endif %}">
-    <div class="container">
-        <nav>
-            <div class="logo">DiaPredict AI</div>
-            <div class="nav-links">
-                <a href="/">Home</a>
-                <a href="/predict_page">Predict</a>
-            </div>
-        </nav>
-
-        <div class="result-card">
-            <h2>Assessment Result</h2>
-
-            {% if result.prediction == 2 %}
-            <div class="prediction-score risk-high">High Risk (Diabetes)</div>
-            <p>Our AI model indicates a high probability of diabetes.</p>
-            {% elif result.prediction == 1 %}
-            <div class="prediction-score risk-medium">Medium Risk (Pre-Diabetes)</div>
-            <p>Our AI model indicates a risk of pre-diabetes.</p>
-            {% else %}
-            <div class="prediction-score risk-low">Low Risk</div>
-            <p>Our AI model indicates a low probability of diabetes.</p>
-            {% endif %}
-
-            <p style="margin-top: 1rem; color: #94a3b8;">
-                Confidence Score: {{ "%.2f"|format(result.probability * 100) }}%
-            </p>
-
-            <div class="recommendations">
-                <h3>AI Recommendations</h3>
-                <ul>
-                    {% for rec in result.recommendations %}
-                    <li>{{ rec }}</li>
-                    {% endfor %}
-                </ul>
-            </div>
-
-            <a href="/predict_page" class="cta-button" style="margin-top: 2rem;">Assess Another Patient</a>
+{% extends "base.html" %}
+{% from "_report.html" import reading, factors, percent %}
+{% block title %}Your result - DiaPredict AI{% endblock %}
+{% block content %}
+<div class="report">
+    <div class="page-title"><h1>Your result</h1></div>
+    <article class="sheet">
+        {{ reading(result) }}
+        <p class="reading-help">{{ percent(result.threshold) }} and above is reported as higher risk. The cut-off is low on purpose, to miss fewer people who should get tested.</p>
+        {% if caution %}<p class="notice">{{ caution }}</p>{% endif %}
+        <div class="factor-columns">
+            {{ factors("Raised your estimate", result.raising) }}
+            {{ factors("Lowered your estimate", result.lowering) }}
         </div>
-    </div>
-</body>
-
-</html>
+        <p class="reading-help">Strongest first. These are patterns in the survey data, not proven causes.</p>
+        <section class="tips">
+            <h2>General tips</h2>
+            <ul>{% for tip in result.recommendations if tip != caution %}<li>{{ tip }}</li>{% endfor %}</ul>
+        </section>
+    </article>
+    <a href="/predict_page" class="button button-secondary">Start again</a>
+</div>
+{% endblock %}
