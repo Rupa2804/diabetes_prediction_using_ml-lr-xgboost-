@@ -1,7 +1,7 @@
 """Scoring and explanations for the Logistic Regression + XGBoost ensemble.
 
-The ensemble averages the two models' log-odds. SHAP values are additive in
-log-odds, so averaging each model's SHAP values explains the *whole* ensemble
+The ensemble is a weighted average of the two models' log-odds. SHAP values are
+additive in log-odds, so averaging each model's SHAP values the same way explains the *whole* ensemble
 exactly: base value + sum(contributions) == the ensemble's log-odds.
 """
 
@@ -21,7 +21,7 @@ def sigmoid(z):
 
 
 class RiskModel:
-    def __init__(self, booster, linear, threshold, metrics=None):
+    def __init__(self, booster, linear, threshold, metrics=None, linear_weight=0.5):
         self.booster = booster
         self.mean = np.asarray(linear["mean"], dtype=float)
         self.scale = np.asarray(linear["scale"], dtype=float)
@@ -29,6 +29,7 @@ class RiskModel:
         self.intercept = float(linear["intercept"])
         self.threshold = threshold
         self.metrics = metrics or {}
+        self.linear_weight = linear_weight  # share given to Logistic Regression; XGBoost gets the rest
 
     @classmethod
     def load(cls, model_dir=MODEL_DIR):
@@ -37,7 +38,8 @@ class RiskModel:
         if info["features"] != FEATURE_NAMES:
             raise ValueError("Saved model was trained on different features. Run model_training.py again.")
         booster = xgb.Booster(model_file=model_dir / "xgb_model.ubj")
-        return cls(booster, info["logistic_regression"], info["threshold"], info["metrics"])
+        return cls(booster, info["logistic_regression"], info["threshold"], info["metrics"],
+                   info["linear_weight"])
 
     def save(self, model_dir=MODEL_DIR):
         model_dir = Path(model_dir)
@@ -46,6 +48,7 @@ class RiskModel:
         info = {
             "features": FEATURE_NAMES,
             "threshold": self.threshold,
+            "linear_weight": self.linear_weight,
             "logistic_regression": {"mean": self.mean.tolist(), "scale": self.scale.tolist(),
                                     "coef": self.coef.tolist(), "intercept": self.intercept},
             "metrics": self.metrics,
@@ -58,7 +61,10 @@ class RiskModel:
         linear = (X - self.mean) / self.scale * self.coef
         # pred_contribs is XGBoost's built-in TreeSHAP; its last column is the base value.
         tree = self.booster.predict(xgb.DMatrix(X), pred_contribs=True)
-        return (linear + tree[:, :-1]) / 2, (self.intercept + tree[:, -1]) / 2
+        return self._blend(linear, tree[:, :-1]), self._blend(self.intercept, tree[:, -1])
+
+    def _blend(self, linear, tree):
+        return self.linear_weight * linear + (1 - self.linear_weight) * tree
 
     def member_log_odds(self, X):
         X = np.asarray(X, dtype=float)
@@ -66,5 +72,4 @@ class RiskModel:
         return linear, self.booster.predict(xgb.DMatrix(X), output_margin=True)
 
     def predict_proba(self, X):
-        linear, tree = self.member_log_odds(X)
-        return sigmoid((linear + tree) / 2)
+        return sigmoid(self._blend(*self.member_log_odds(X)))

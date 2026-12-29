@@ -1,11 +1,31 @@
 {% extends "base.html" %}
+{% from "_report.html" import reading, factors, percent %}
 {% block content %}
 <section class="hero">
-    <h1>Check your <br><span class="gradient-text">diabetes risk</span></h1>
-    <p class="subtitle">
-        Answer 21 health questions to get a risk estimate and see which answers affected it most.
-        The model combines XGBoost and Logistic Regression, trained on the CDC's 2013 BRFSS health survey.
-    </p>
-    <a href="/predict_page" class="cta-button">Start assessment</a>
+    <div class="hero-text">
+        <h1>Estimate your chance of having diabetes before a blood test</h1>
+        <p>Answer 24 questions about your health and habits. You get a percentage, how it compares with the cut-off, and the answers that moved it most.</p>
+        <a href="/predict_page" class="button">Start assessment</a>
+    </div>
+    <div class="sheet hero-sheet">
+        <p class="sheet-title">Example result <span>Woman, 54</span></p>
+        {{ reading(example) }}
+        {{ factors("Raised the estimate", example.raising[:3]) }}
+        {{ factors("Lowered the estimate", example.lowering[:2]) }}
+    </div>
+</section>
+<section class="facts" aria-label="About the model">
+    <div>
+        <h2>Data</h2>
+        <p>US adults who answered the CDC's 2013 BRFSS health survey</p>
+    </div>
+    <div>
+        <h2>Model</h2>
+        <p>XGBoost combined with Logistic Regression</p>
+    </div>
+    <div>
+        <h2>Tested on {{ '{:,}'.format(metrics.test_rows) }} other people</h2>
+        <p>Catches {{ percent(metrics.recall) }} of cases, and {{ percent(metrics.precision) }} of the people it flags have the condition</p>
+    </div>
 </section>
 {% endblock %}

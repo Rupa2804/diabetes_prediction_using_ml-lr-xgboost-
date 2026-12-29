@@ -1,0 +1,40 @@
+{% macro percent(value) %}{{ '%.1f'|format(value * 100) }}%{% endmacro %}
+
+{# The reading: a figure on a 0-100% scale with the cut-off marked. Used only for results. #}
+{% macro reading(result) %}
+<div class="reading {{ 'is-higher' if result.risk == 'higher' }}">
+    <p class="reading-figure">
+        <span class="reading-value">{{ percent(result.probability) }}</span>
+        <span class="reading-label">{{ 'Higher risk' if result.risk == 'higher' else 'Lower risk' }}</span>
+    </p>
+    <p class="reading-caption">Estimated chance of having diabetes or pre-diabetes</p>
+    <div class="scale" role="img"
+         aria-label="{{ percent(result.probability) }} on a scale from 0 to 100%. The cut-off is {{ percent(result.threshold) }}.">
+        <div class="scale-track">
+            <span class="scale-fill" style="width: {{ percent(result.probability) }}"></span>
+            <span class="scale-cut" style="left: {{ percent(result.threshold) }}"></span>
+            <span class="scale-mark" style="left: {{ percent(result.probability) }}"></span>
+        </div>
+        <div class="scale-labels">
+            <span>0%</span>
+            <span class="scale-cut-label" style="left: {{ percent(result.threshold) }}">{{ percent(result.threshold) }} cut-off</span>
+            <span>100%</span>
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro factors(title, items) %}
+<section class="factors">
+    <h2>{{ title }}</h2>
+    <ul>
+        {% for f in items %}
+        <li>
+            <div class="factor-row"><span>{{ f.label }}</span><span class="factor-answer">{{ f.answer }}</span></div>
+            {% if f.note %}<p class="factor-note">{{ f.note }}</p>{% endif %}
+        </li>
+        {% else %}<li class="factor-empty">Nothing stood out</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endmacro %}

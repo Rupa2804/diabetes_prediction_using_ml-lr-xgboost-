@@ -1,32 +1,39 @@
 {% extends "base.html" %}
-{% block title %}Assessment - Diabetes Risk Predictor{% endblock %}
+{% block title %}Assessment - DiaPredict AI{% endblock %}
 {% block content %}
-<div class="form-container">
-    <h2 class="form-title">Health assessment</h2>
-    {% if errors %}<p class="form-error" role="alert">Please fix the highlighted answers.</p>{% endif %}
-    <form action="/predict" method="POST">
-        <div class="form-grid">
-            {% for f in features %}
+<div class="page-title">
+    <h1>Assessment</h1>
+    <p>24 questions. Your answers are used for this estimate and are not saved.</p>
+</div>
+{% if errors %}<p class="notice notice-error" role="alert">Some answers need fixing. They are marked below.</p>{% endif %}
+<form class="sheet" action="/predict" method="POST">
+    {% for title, fields in sections %}
+    <fieldset>
+        <legend>{{ title }}</legend>
+        <div class="fields">
+            {% for f in fields %}
             {% set value = values.get(f.name, '')|string %}
-            <div class="form-group">
+            {% set error = errors.get(f.name) %}
+            {% set described = f.name ~ '-help' if error or f.hint else '' %}
+            <div class="field">
                 <label for="{{ f.name }}">{{ f.label }}</label>
                 {% if f.options %}
-                <select id="{{ f.name }}" name="{{ f.name }}" required>
+                <select id="{{ f.name }}" name="{{ f.name }}" required {% if described %}aria-describedby="{{ described }}"{% endif %} {% if error %}aria-invalid="true"{% endif %}>
                     <option value="" disabled {% if not value %}selected{% endif %}>Select</option>
                     {% for option, text in f.options.items() %}
                     <option value="{{ option }}" {% if value == option|string %}selected{% endif %}>{{ text }}</option>
                     {% endfor %}
                 </select>
                 {% else %}
-                <input id="{{ f.name }}" name="{{ f.name }}" type="number" min="{{ f.min }}" max="{{ f.max }}"
-                       step="{{ f.step }}" value="{{ value }}" required>
+                <input id="{{ f.name }}" name="{{ f.name }}" type="number" inputmode="decimal" min="{{ f.min }}" max="{{ f.max }}" step="{{ f.step }}" value="{{ value }}" required {% if described %}aria-describedby="{{ described }}"{% endif %} {% if error %}aria-invalid="true"{% endif %}>
                 {% endif %}
-                {% if errors.get(f.name) %}<small class="field-error">{{ errors[f.name] }}</small>
-                {% elif f.hint %}<small class="hint">{{ f.hint }}</small>{% endif %}
+                {% if error %}<p class="field-error" id="{{ described }}">{{ error }}</p>
+                {% elif f.hint %}<p class="field-hint" id="{{ described }}">{{ f.hint }}</p>{% endif %}
             </div>
             {% endfor %}
         </div>
-        <button type="submit" class="submit-btn">Estimate my risk</button>
-    </form>
-</div>
+    </fieldset>
+    {% endfor %}
+    <div class="form-actions"><button type="submit" class="button">See my estimate</button></div>
+</form>
 {% endblock %}

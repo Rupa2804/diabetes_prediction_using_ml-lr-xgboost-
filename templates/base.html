@@ -3,22 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Diabetes Risk Predictor{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>{% block title %}DiaPredict AI{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="{% block body_class %}{% endblock %}">
-    <div class="container">
-        <nav>
-            <div class="logo">DiaPredict AI</div>
-            <div class="nav-links">
-                <a href="/">Home</a>
-                <a href="/predict_page">Predict</a>
-                <a href="/docs">API</a>
-            </div>
+<body>
+    <header class="site-header">
+        <a class="logo" href="/">DiaPredict AI</a>
+        <nav aria-label="Main">
+            <a href="/predict_page">Assessment</a>
         </nav>
-        {% block content %}{% endblock %}
-        <p class="disclaimer">This is a screening estimate from a machine learning model, not a medical diagnosis.</p>
-    </div>
+    </header>
+    <main>{% block content %}{% endblock %}</main>
+    <footer class="site-footer">This is a screening estimate from a machine learning model, not a medical diagnosis.</footer>
 </body>
 </html>

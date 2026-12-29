@@ -8,10 +8,10 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, Field, ValidationError, create_model
+from pydantic import BaseModel, Field, ValidationError, create_model, model_validator
 
-from explainability import describe_factors, recommend
-from features import FEATURE_NAMES, FEATURES, FEATURES_BY_NAME
+from explainability import caution, describe_factors, recommend
+from features import FEATURES, FEATURES_BY_NAME, FORM_SECTIONS, bmi, model_row
 from risk_model import RiskModel
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -29,7 +29,15 @@ def _field(feature):
 
 
 # Built from features.py so the API, the form and the model can't drift apart.
-PatientInput = create_model("PatientInput", **{f["name"]: _field(f) for f in FEATURES})
+Answers = create_model("Answers", **{f["name"]: _field(f) for f in FEATURES})
+
+
+class PatientInput(Answers):
+    @model_validator(mode="after")
+    def check_bmi(self):
+        if not 10 <= bmi(self.Height, self.Weight) <= 100:
+            raise ValueError("Height and weight don't fit together. Check both values.")
+        return self
 
 
 class Factor(BaseModel):
@@ -58,11 +66,12 @@ async def lifespan(app):
 app = FastAPI(title="Diabetes Risk Predictor", version="2.0.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
+SECTIONS = [(title, [FEATURES_BY_NAME[name] for name in names]) for title, names in FORM_SECTIONS]
 
 
 def score(model, patient):
     values = patient.model_dump()
-    row = [[values[name] for name in FEATURE_NAMES]]
+    row = [model_row(values)]
     probability = float(model.predict_proba(row)[0])
     contributions, _ = model.explain(row)
     higher = probability >= model.threshold
@@ -75,15 +84,24 @@ def score(model, patient):
     )
 
 
+# A made-up person for the sample on the home page. The model scores it live, so the numbers are always real.
+EXAMPLE = PatientInput(
+    HighBP=2, HighChol=1, CholCheck=1, Height=164, Weight=88, Smoking=1, Stroke=0, HeartDiseaseorAttack=0,
+    PhysActivity=1, Fruits=0, Veggies=1, DrinksPerWeek=2, KidneyDisease=0, LastCheckup=1, AnyHealthcare=1,
+    NoDocbcCost=0, GenHlth=3, MentHlth=0, PhysHlth=2, DiffWalk=0, Sex=0, Age=54, Education=5, Income=6)
+
+
 def render_form(request, values=None, errors=None, status_code=200):
     return templates.TemplateResponse(
-        request, "predict.html", {"features": FEATURES, "values": values or {}, "errors": errors or {}},
+        request, "predict.html", {"sections": SECTIONS, "values": values or {}, "errors": errors or {}},
         status_code=status_code)
 
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def home(request: Request):
-    return templates.TemplateResponse(request, "index.html")
+    model = request.app.state.model
+    return templates.TemplateResponse(
+        request, "index.html", {"example": score(model, EXAMPLE), "metrics": model.metrics})
 
 
 @app.get("/predict_page", response_class=HTMLResponse, include_in_schema=False)
@@ -98,10 +116,13 @@ async def predict_form(request: Request):
     try:
         patient = PatientInput.model_validate(form)
     except ValidationError as exc:
-        errors = {str(e["loc"][0]): _error_text(str(e["loc"][0])) for e in exc.errors()}
+        # An error without a field name comes from the combined height and weight check.
+        errors = {e["loc"][0]: _error_text(e["loc"][0]) for e in exc.errors() if e["loc"]} or {
+            "Weight": "Check your height and weight."}
         return render_form(request, form, errors, status_code=422)
     result = score(request.app.state.model, patient)
-    return templates.TemplateResponse(request, "result.html", {"result": result})
+    return templates.TemplateResponse(request, "result.html", {
+        "result": result, "caution": caution(patient.model_dump(), result.risk == "higher")})
 
 
 def _error_text(name):
