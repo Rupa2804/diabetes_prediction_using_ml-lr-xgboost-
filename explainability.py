@@ -3,16 +3,31 @@
 from features import FEATURE_NAMES, FEATURES_BY_NAME
 
 
+# Smaller SHAP values (in log-odds) are mostly noise, so they are not shown.
+MIN_CONTRIBUTION = 0.1
+
+# Answers that lower the estimate because of how the survey works, not because they protect anyone.
+SURVEY_QUIRKS = {
+    ("HvyAlcoholConsump", 1): "Heavy drinking does not protect you. A likely reason is that people with diabetes are told "
+                              "to cut down, so fewer of them report it.",
+    ("CholCheck", 0): "Skipping checkups does not protect you. People who are not tested are less likely to know "
+                      "they have diabetes.",
+}
+
+
 def describe_factors(values, contributions, limit=5):
     """Split SHAP contributions into the strongest risk-raising and risk-lowering factors."""
     factors = []
     for name, contribution in zip(FEATURE_NAMES, contributions):
+        if abs(contribution) < MIN_CONTRIBUTION:
+            continue
         feature, value = FEATURES_BY_NAME[name], values[name]
         factors.append({
             "feature": name,
             "label": feature["label"],
             "answer": feature["options"][int(value)] if "options" in feature else f"{value:g}",
             "contribution": float(contribution),
+            "note": SURVEY_QUIRKS.get((name, value)) if contribution < 0 else None,
         })
     factors.sort(key=lambda f: abs(f["contribution"]), reverse=True)
     return {

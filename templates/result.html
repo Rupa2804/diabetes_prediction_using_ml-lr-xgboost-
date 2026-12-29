@@ -6,8 +6,8 @@
 <div class="recommendations">
     <h3>{{ title }}</h3>
     <ul>
-        {% for f in factors %}<li>{{ f.label }}: <strong>{{ f.answer }}</strong></li>
-        {% else %}<li>None</li>{% endfor %}
+        {% for f in factors %}<li>{{ f.label }}: <strong>{{ f.answer }}</strong>{% if f.note %}<br><small class="hint">{{ f.note }}</small>{% endif %}</li>
+        {% else %}<li>Nothing stood out</li>{% endfor %}
     </ul>
 </div>
 {% endmacro %}

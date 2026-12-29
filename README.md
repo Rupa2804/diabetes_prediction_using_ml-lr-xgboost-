@@ -34,7 +34,8 @@ Open <http://127.0.0.1:8000>. On Windows, you can also double-click `run_app.bat
 - **Model:** the average of Logistic Regression and XGBoost log-odds.
 - **Cut-off:** chosen on validation data to catch about 80% of cases. SMOTE is not used, because it distorts the
   probabilities.
-- **Explanations:** SHAP values for both models are averaged, so they explain the full ensemble's prediction.
+- **Explanations:** SHAP values for both models are averaged, so they explain the full ensemble's prediction. Very small
+  effects are hidden.
 
 ## Results
 
@@ -55,6 +56,8 @@ in order to miss fewer cases. Accuracy is a poor guide here: always answering "n
 
 **Limitations:** the data is from US adults in 2013 and is self-reported, so undiagnosed cases are labelled "no". The
 model finds patterns that go with having diabetes; it does not predict who will develop it later.
+Heavy drinking and skipping cholesterol checks both lower the estimate because of how the survey works, not because they
+protect anyone. The app shows a warning when either one appears.
 
 ## Retrain
 

@@ -58,3 +58,17 @@ def test_bad_form_keeps_answers_and_shows_error(client):
 
 def test_empty_form(client):
     assert client.post("/predict", data={}).status_code == 422
+
+
+def test_small_effects_are_hidden(client):
+    body = client.post("/api/predict", json=HIGH).json()
+    assert all(abs(f["contribution"]) >= 0.1 for f in body["raising"] + body["lowering"])
+
+
+@pytest.mark.parametrize("change, text", [
+    ({"HvyAlcoholConsump": 1}, "Heavy drinking does not protect you"),
+    ({"CholCheck": 0}, "Skipping checkups does not protect you"),
+])
+def test_survey_quirks_are_explained(client, change, text):
+    assert text in client.post("/predict", data={**LOW, **change}).text
+    assert text not in client.post("/predict", data=LOW).text

@@ -37,6 +37,7 @@ class Factor(BaseModel):
     label: str
     answer: str
     contribution: float = Field(description="SHAP value in log-odds; positive raises the risk")
+    note: str | None = Field(description="Warning when the effect is a quirk of the survey data")
 
 
 class Prediction(BaseModel):
