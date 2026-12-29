@@ -1,29 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diabetes Predictor AI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-</head>
-<body>
-    <div class="container">
-        <nav>
-            <div class="logo">DiaPredict AI</div>
-            <div class="nav-links">
-                <a href="/">Home</a>
-                <a href="/predict_page">Predict</a>
-            </div>
-        </nav>
-
-        <section class="hero">
-            <h1>Early & Precise <br><span class="gradient-text">Diabetes Prediction</span></h1>
-            <p class="subtitle">
-                Leveraging advanced Machine Learning (XGBoost & Logistic Regression) and Big Data Analysis on the BRFSS dataset to provide accurate health insights.
-            </p>
-            <a href="/predict_page" class="cta-button">Start Assessment</a>
-        </section>
-    </div>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+    <h1>Check your <br><span class="gradient-text">diabetes risk</span></h1>
+    <p class="subtitle">
+        Answer 21 health questions to get a risk estimate and see which answers affected it most.
+        The model combines XGBoost and Logistic Regression, trained on the CDC's 2013 BRFSS health survey.
+    </p>
+    <a href="/predict_page" class="cta-button">Start assessment</a>
+</section>
+{% endblock %}

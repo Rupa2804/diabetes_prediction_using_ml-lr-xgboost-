@@ -1,213 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assessment - Diabetes Predictor AI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-</head>
-<body>
-    <div class="container">
-        <nav>
-            <div class="logo">DiaPredict AI</div>
-            <div class="nav-links">
-                <a href="/">Home</a>
-                <a href="/predict_page">Predict</a>
+{% extends "base.html" %}
+{% block title %}Assessment - Diabetes Risk Predictor{% endblock %}
+{% block content %}
+<div class="form-container">
+    <h2 class="form-title">Health assessment</h2>
+    {% if errors %}<p class="form-error" role="alert">Please fix the highlighted answers.</p>{% endif %}
+    <form action="/predict" method="POST">
+        <div class="form-grid">
+            {% for f in features %}
+            {% set value = values.get(f.name, '')|string %}
+            <div class="form-group">
+                <label for="{{ f.name }}">{{ f.label }}</label>
+                {% if f.options %}
+                <select id="{{ f.name }}" name="{{ f.name }}" required>
+                    <option value="" disabled {% if not value %}selected{% endif %}>Select</option>
+                    {% for option, text in f.options.items() %}
+                    <option value="{{ option }}" {% if value == option|string %}selected{% endif %}>{{ text }}</option>
+                    {% endfor %}
+                </select>
+                {% else %}
+                <input id="{{ f.name }}" name="{{ f.name }}" type="number" min="{{ f.min }}" max="{{ f.max }}"
+                       step="{{ f.step }}" value="{{ value }}" required>
+                {% endif %}
+                {% if errors.get(f.name) %}<small class="field-error">{{ errors[f.name] }}</small>
+                {% elif f.hint %}<small class="hint">{{ f.hint }}</small>{% endif %}
             </div>
-        </nav>
-
-        <div class="form-container">
-            <h2 style="margin-bottom: 2rem; text-align: center;">Health Assessment</h2>
-            <form action="/predict" method="POST">
-                <div class="form-grid">
-                    <!-- HighBP -->
-                    <div class="form-group">
-                        <label>High Blood Pressure</label>
-                        <select name="HighBP" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- HighChol -->
-                    <div class="form-group">
-                        <label>High Cholesterol</label>
-                        <select name="HighChol" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- CholCheck -->
-                    <div class="form-group">
-                        <label>Cholesterol Check (Last 5 yrs)</label>
-                        <select name="CholCheck" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- BMI -->
-                    <div class="form-group">
-                        <label>BMI</label>
-                        <input type="number" name="BMI" step="0.1" required placeholder="e.g. 24.5">
-                    </div>
-                    <!-- Smoker -->
-                    <div class="form-group">
-                        <label>Smoker (At least 100 cigs)</label>
-                        <select name="Smoker" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- Stroke -->
-                    <div class="form-group">
-                        <label>History of Stroke</label>
-                        <select name="Stroke" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- HeartDiseaseorAttack -->
-                    <div class="form-group">
-                        <label>Heart Disease/Attack</label>
-                        <select name="HeartDiseaseorAttack" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- PhysActivity -->
-                    <div class="form-group">
-                        <label>Physical Activity (Past 30 days)</label>
-                        <select name="PhysActivity" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- Fruits -->
-                    <div class="form-group">
-                        <label>Consume Fruit Daily</label>
-                        <select name="Fruits" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- Veggies -->
-                    <div class="form-group">
-                        <label>Consume Veggies Daily</label>
-                        <select name="Veggies" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- HvyAlcoholConsump -->
-                    <div class="form-group">
-                        <label>Heavy Alcohol Consumption</label>
-                        <select name="HvyAlcoholConsump" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- AnyHealthcare -->
-                    <div class="form-group">
-                        <label>Have Health Care Coverage</label>
-                        <select name="AnyHealthcare" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- NoDocbcCost -->
-                    <div class="form-group">
-                        <label>Skipped Doc due to Cost</label>
-                        <select name="NoDocbcCost" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- GenHlth -->
-                    <div class="form-group">
-                        <label>General Health (1=Excellent, 5=Poor)</label>
-                        <select name="GenHlth" required>
-                            <option value="1">1 - Excellent</option>
-                            <option value="2">2 - Very Good</option>
-                            <option value="3">3 - Good</option>
-                            <option value="4">4 - Fair</option>
-                            <option value="5">5 - Poor</option>
-                        </select>
-                    </div>
-                    <!-- MentHlth -->
-                    <div class="form-group">
-                        <label>Days Poor Mental Health (0-30)</label>
-                        <input type="number" name="MentHlth" min="0" max="30" required>
-                    </div>
-                    <!-- PhysHlth -->
-                    <div class="form-group">
-                        <label>Days Poor Physical Health (0-30)</label>
-                        <input type="number" name="PhysHlth" min="0" max="30" required>
-                    </div>
-                    <!-- DiffWalk -->
-                    <div class="form-group">
-                        <label>Difficulty Walking</label>
-                        <select name="DiffWalk" required>
-                            <option value="0">No</option>
-                            <option value="1">Yes</option>
-                        </select>
-                    </div>
-                    <!-- Sex -->
-                    <div class="form-group">
-                        <label>Sex</label>
-                        <select name="Sex" required>
-                            <option value="0">Female</option>
-                            <option value="1">Male</option>
-                        </select>
-                    </div>
-                    <!-- Age -->
-                    <div class="form-group">
-                        <label>Age Category (1=18-24 ... 13=80+)</label>
-                        <select name="Age" required>
-                            <option value="1">18-24</option>
-                            <option value="2">25-29</option>
-                            <option value="3">30-34</option>
-                            <option value="4">35-39</option>
-                            <option value="5">40-44</option>
-                            <option value="6">45-49</option>
-                            <option value="7">50-54</option>
-                            <option value="8">55-59</option>
-                            <option value="9">60-64</option>
-                            <option value="10">65-69</option>
-                            <option value="11">70-74</option>
-                            <option value="12">75-79</option>
-                            <option value="13">80+</option>
-                        </select>
-                    </div>
-                    <!-- Education -->
-                    <div class="form-group">
-                        <label>Education Level (1-6)</label>
-                        <select name="Education" required>
-                            <option value="1">Never attended school</option>
-                            <option value="2">Elementary</option>
-                            <option value="3">Some high school</option>
-                            <option value="4">High school graduate</option>
-                            <option value="5">Some college</option>
-                            <option value="6">College graduate</option>
-                        </select>
-                    </div>
-                    <!-- Income -->
-                    <div class="form-group">
-                        <label>Income Level (1-8)</label>
-                        <select name="Income" required>
-                            <option value="1">< $10k</option>
-                            <option value="2">$10k - $15k</option>
-                            <option value="3">$15k - $20k</option>
-                            <option value="4">$20k - $25k</option>
-                            <option value="5">$25k - $35k</option>
-                            <option value="6">$35k - $50k</option>
-                            <option value="7">$50k - $75k</option>
-                            <option value="8">> $75k</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="submit" class="submit-btn">Analyze Risk</button>
-            </form>
+            {% endfor %}
         </div>
-    </div>
-</body>
-</html>
+        <button type="submit" class="submit-btn">Estimate my risk</button>
+    </form>
+</div>
+{% endblock %}

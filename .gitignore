@@ -1,8 +1,14 @@
 venv/
+.venv/
 __pycache__/
 *.pyc
+.pytest_cache/
 .ipynb_checkpoints/
-node_modules/
+.env
+
+# Datasets and generated files (the trained model in models/ is kept)
+*.csv
+*.npy
 *.pkl
 *.h5
-*.csv
+*.log

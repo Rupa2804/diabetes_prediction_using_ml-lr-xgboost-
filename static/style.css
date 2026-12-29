@@ -88,7 +88,7 @@ nav {
 }
 
 h1 {
-    font-size: 4rem;
+    font-size: clamp(2.5rem, 8vw, 4rem);
     font-weight: 800;
     margin-bottom: 1.5rem;
     line-height: 1.2;
@@ -199,7 +199,8 @@ select:focus {
 }
 
 .prediction-score {
-    font-size: 5rem;
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    line-height: 1.1;
     font-weight: 800;
     margin: 2rem 0;
 }
@@ -227,4 +228,65 @@ select:focus {
 .recommendations li {
     margin-bottom: 0.5rem;
     list-style-position: inside;
+}
+
+.recommendations h3 {
+    margin-bottom: 0.75rem;
+}
+
+option {
+    background: #0f172a;
+}
+
+.form-title {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.hint,
+.disclaimer {
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.result-card .hint {
+    margin-top: 1rem;
+}
+
+.disclaimer {
+    margin-top: 3rem;
+    text-align: center;
+}
+
+.form-error,
+.field-error {
+    color: #fca5a5;
+}
+
+.form-error {
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.result-action {
+    margin-top: 2rem;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 1rem;
+    }
+
+    nav {
+        margin-bottom: 2rem;
+    }
+
+    .nav-links a {
+        margin-left: 1rem;
+    }
+
+    .form-container,
+    .result-card {
+        padding: 1.5rem;
+    }
 }

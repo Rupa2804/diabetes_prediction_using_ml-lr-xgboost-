@@ -1,54 +1,38 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends "base.html" %}
+{% block title %}Result - Diabetes Risk Predictor{% endblock %}
+{% block body_class %}{{ 'bg-red' if result.risk == 'higher' else 'bg-green' }}{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Result - Diabetes Predictor AI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-</head>
+{% macro factor_list(title, factors) %}
+<div class="recommendations">
+    <h3>{{ title }}</h3>
+    <ul>
+        {% for f in factors %}<li>{{ f.label }}: <strong>{{ f.answer }}</strong></li>
+        {% else %}<li>None</li>{% endfor %}
+    </ul>
+</div>
+{% endmacro %}
 
-<body class="{% if result.prediction == 2 %}bg-red{% elif result.prediction == 1 %}bg-yellow{% else %}bg-green{% endif %}">
-    <div class="container">
-        <nav>
-            <div class="logo">DiaPredict AI</div>
-            <div class="nav-links">
-                <a href="/">Home</a>
-                <a href="/predict_page">Predict</a>
-            </div>
-        </nav>
-
-        <div class="result-card">
-            <h2>Assessment Result</h2>
-
-            {% if result.prediction == 2 %}
-            <div class="prediction-score risk-high">High Risk (Diabetes)</div>
-            <p>Our AI model indicates a high probability of diabetes.</p>
-            {% elif result.prediction == 1 %}
-            <div class="prediction-score risk-medium">Medium Risk (Pre-Diabetes)</div>
-            <p>Our AI model indicates a risk of pre-diabetes.</p>
-            {% else %}
-            <div class="prediction-score risk-low">Low Risk</div>
-            <p>Our AI model indicates a low probability of diabetes.</p>
-            {% endif %}
-
-            <p style="margin-top: 1rem; color: #94a3b8;">
-                Confidence Score: {{ "%.2f"|format(result.probability * 100) }}%
-            </p>
-
-            <div class="recommendations">
-                <h3>AI Recommendations</h3>
-                <ul>
-                    {% for rec in result.recommendations %}
-                    <li>{{ rec }}</li>
-                    {% endfor %}
-                </ul>
-            </div>
-
-            <a href="/predict_page" class="cta-button" style="margin-top: 2rem;">Assess Another Patient</a>
-        </div>
+{% block content %}
+<div class="result-card">
+    <h2>Assessment result</h2>
+    <div class="prediction-score {{ 'risk-high' if result.risk == 'higher' else 'risk-low' }}">
+        {{ 'Higher risk' if result.risk == 'higher' else 'Lower risk' }}
     </div>
-</body>
+    <p>Estimated chance of having diabetes or pre-diabetes: <strong>{{ '%.0f'|format(result.probability * 100) }}%</strong></p>
+    <p class="hint">
+        We report {{ '%.1f'|format(result.threshold * 100) }}% and above as higher risk. The cut-off is set low
+        on purpose, to miss fewer people who should get tested.
+    </p>
 
-</html>
+    {{ factor_list('Raised your estimate most', result.raising) }}
+    {{ factor_list('Lowered your estimate most', result.lowering) }}
+    <p class="hint">Listed from strongest to weakest. These are patterns in the survey data, not proven causes.</p>
+
+    <div class="recommendations">
+        <h3>General tips</h3>
+        <ul>{% for tip in result.recommendations %}<li>{{ tip }}</li>{% endfor %}</ul>
+    </div>
+
+    <a href="/predict_page" class="cta-button result-action">Start again</a>
+</div>
+{% endblock %}
